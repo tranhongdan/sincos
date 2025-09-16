@@ -188,7 +188,7 @@
                 const textY = centerY + labelRadius * Math.sin(labelAngle);
 
                 circleCtx.fillStyle = AXIS_COLOR;
-                circleCtx.font = `italic ${16 / dpr}px Inter`;
+                circleCtx.font = `italic ${25 / dpr}px Inter`;
                 circleCtx.textAlign = 'center';
                 circleCtx.textBaseline = 'middle';
                 circleCtx.fillText('θ', textX, textY);
@@ -263,7 +263,7 @@
             graphCtx.stroke();
 
             graphCtx.fillStyle = AXIS_COLOR;
-            graphCtx.font = `${12 / dpr}px Inter`;
+            graphCtx.font = `${25 / dpr}px Inter`;
             graphCtx.textAlign = 'right';
             graphCtx.textBaseline = 'middle';
             graphCtx.fillText('1', xMargin - 8, centerY - amplitude);
@@ -444,3 +444,4 @@
     </script>
 </body>
 </html>
+
