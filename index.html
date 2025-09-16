@@ -2,156 +2,143 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mô Hình Lượng Giác Tương Tác</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Mô Hình Lượng Giác Tương Tác (Sin/Cos)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body {
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
             font-family: 'Inter', sans-serif;
-            touch-action: none; /* Disable pull-to-refresh on mobile */
+            background-color: #e5e7eb; /* gray-200 */
+            box-sizing: border-box;
         }
         canvas {
-            background-color: #f9fafb; /* gray-50 */
-            border-radius: 0.5rem;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            background-color: #f9fafb;
+            touch-action: none; /* Essential for drag interaction on touch devices */
+            display: block; /* Removes bottom space */
         }
-        .control-panel {
-            background-color: white;
-            padding: 1rem 1.5rem;
-            border-radius: 0.75rem;
-            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            background: #3b82f6; /* blue-500 */
-            cursor: pointer;
+        .control-btn {
+            width: 48px;
+            height: 48px;
             border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
             border: 2px solid white;
         }
-        input[type="range"]::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            background: #3b82f6;
-            cursor: pointer;
-            border-radius: 50%;
-             border: 2px solid white;
+        .control-btn.inactive {
+            opacity: 0.5;
+            transform: scale(0.95);
         }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body class="bg-gray-100 h-screen overflow-hidden">
+<body class="bg-gray-200 flex items-center justify-center p-4">
 
-    <div class="w-full max-w-7xl h-full flex flex-col p-4 gap-4">
-        <header class="text-center flex-shrink-0">
-            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Mô Hình Lượng Giác Tương Tác</h1>
-            <p class="text-md text-gray-600 mt-1">Liên hệ trực quan từ Đường tròn đơn vị đến Đồ thị hàm số</p>
-        </header>
-
-        <main class="flex-grow flex flex-row gap-6 min-h-0">
-            <!-- Left Panel: Unit Circle -->
-            <div class="w-1/3 flex flex-col p-4 bg-white rounded-xl shadow-lg">
-                 <h2 class="text-xl font-semibold text-gray-700 mb-2 text-center flex-shrink-0">Đường tròn đơn vị</h2>
-                 <div class="canvas-wrapper flex-grow w-full flex items-center justify-center">
-                    <canvas id="unitCircleCanvas"></canvas>
-                </div>
-            </div>
-
-            <!-- Right Panel: Graphs -->
-            <div class="w-2/3 flex flex-col p-4 bg-white rounded-xl shadow-lg">
-                <h2 class="text-xl font-semibold text-gray-700 mb-2 text-center flex-shrink-0">Đồ thị hàm số</h2>
-                <div class="canvas-wrapper flex-grow w-full">
-                    <canvas id="graphCanvas"></canvas>
-                </div>
-            </div>
-        </main>
-
-        <!-- Bottom Panel: Controls -->
-        <div class="control-panel flex-shrink-0">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <!-- Angle Slider -->
-                <div class="flex-grow">
-                    <label for="angleSlider" class="block text-lg font-medium text-gray-700 sr-only">Góc &theta;</label>
-                    <div class="flex items-center gap-4">
-                        <span class="text-sm font-mono">0°</span>
-                        <input id="angleSlider" type="range" min="0" max="360" value="45" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
-                        <span class="text-sm font-mono">360°</span>
-                    </div>
-                </div>
-
-                <!-- Info Display -->
-                <div class="text-center md:text-left">
-                     <div id="infoDisplay" class="font-mono text-gray-800 bg-gray-100 p-3 rounded-lg text-xs md:text-sm">
-                        <p>&theta; = <span id="angleDeg">45.0</span>° = <span id="angleRad">0.79</span> rad</p>
-                        <p class="text-blue-600">sin(&theta;) = <span id="sinValue">0.707</span></p>
-                        <p class="text-red-600">cos(&theta;) = <span id="cosValue">0.707</span></p>
-                    </div>
-                </div>
-
-                <!-- Toggles -->
-                <div class="flex justify-center items-center gap-6">
-                    <div class="flex items-center">
-                        <input id="showSin" type="checkbox" checked class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                        <label for="showSin" class="ml-2 block text-sm font-medium text-blue-600">Hiện Sin</label>
-                    </div>
-                    <div class="flex items-center">
-                        <input id="showCos" type="checkbox" checked class="h-5 w-5 rounded border-gray-300 text-red-600 focus:ring-red-500">
-                        <label for="showCos" class="ml-2 block text-sm font-medium text-red-600">Hiện Cos</label>
-                    </div>
-                </div>
-            </div>
+    <main class="w-auto h-full flex flex-row gap-4">
+        <div id="circleContainer" class="h-full flex-shrink-0">
+            <canvas id="unitCircleCanvas" class="rounded-lg shadow-lg"></canvas>
         </div>
+
+        <div id="graphContainer" class="h-full">
+            <canvas id="graphCanvas" class="rounded-lg shadow-lg"></canvas>
+        </div>
+    </main>
+
+    <div class="absolute bottom-4 right-4 flex flex-col gap-3">
+        <button id="toggleSinBtn" class="control-btn bg-blue-600 hover:bg-blue-700">Sin</button>
+        <button id="toggleCosBtn" class="control-btn bg-red-600 hover:bg-red-700">Cos</button>
     </div>
 
     <script>
-        // DOM Elements
-        const slider = document.getElementById('angleSlider');
-        const angleDegEl = document.getElementById('angleDeg');
-        const angleRadEl = document.getElementById('angleRad');
-        const sinValueEl = document.getElementById('sinValue');
-        const cosValueEl = document.getElementById('cosValue');
-        const showSinCheck = document.getElementById('showSin');
-        const showCosCheck = document.getElementById('showCos');
-
         // Canvases and Contexts
         const circleCanvas = document.getElementById('unitCircleCanvas');
         const graphCanvas = document.getElementById('graphCanvas');
         const circleCtx = circleCanvas.getContext('2d');
         const graphCtx = graphCanvas.getContext('2d');
 
+        // Controls
+        const toggleSinBtn = document.getElementById('toggleSinBtn');
+        const toggleCosBtn = document.getElementById('toggleCosBtn');
+
         // Colors
         const SIN_COLOR = '#2563eb'; // blue-600
-        const COS_COLOR = '#e11d48'; // red-600
+        const COS_COLOR = '#dc2626'; // red-600
         const AXIS_COLOR = '#4b5563'; // gray-600
         const GUIDE_COLOR = '#9ca3af'; // gray-400
-        const GRID_COLOR = '#e5e7eb'; // gray-200
+        const GRID_COLOR = '#d1d5db'; // gray-300
 
+        // State
         let angle = 45; // Initial angle in degrees
+        let isDragging = false;
+        let showSin = true;
+        let showCos = true;
+        let unitScale = 1; // Global scale factor
 
         function setupCanvases() {
             const dpr = window.devicePixelRatio || 1;
             
+            const mainContainer = document.querySelector('main');
+            const circleContainer = document.getElementById('circleContainer');
+            const graphContainer = document.getElementById('graphContainer');
+            const gap = 16; // Corresponds to gap-4 in Tailwind
+
+            const availableHeight = mainContainer.clientHeight;
+            const totalAvailableWidth = mainContainer.clientWidth;
+            
+            const xMargin = 35;
+            const rightPadding = 15;
+
+            // === CHỈNH SỬA: Tăng tỉ lệ kích thước từ 0.4 lên 0.45 ===
+            const sizeFactor = 0.45; 
+
+            // Calculate the maximum possible unit scale based on height constraint
+            const scaleFromHeight = availableHeight * sizeFactor; 
+
+            // Calculate the maximum possible unit scale based on width constraint
+            const circleWidthFactor = 1 / sizeFactor; // circle container width = unitScale * factor
+            const graphWidthFactor = 2 * Math.PI; // graph width is proportional to unitScale
+            const combinedUnitScaleFactor = circleWidthFactor + graphWidthFactor;
+            const fixedWidths = xMargin + rightPadding + gap;
+            const scaleFromWidth = (totalAvailableWidth - fixedWidths) / combinedUnitScaleFactor;
+
+            // The final unitScale is the smaller of the two, to satisfy both constraints
+            unitScale = Math.min(scaleFromHeight, scaleFromWidth);
+            if (unitScale < 0) unitScale = 1; // Prevent negative scale on very small screens
+
+            // Now, determine the final container sizes based on the chosen unitScale
+            const finalCircleWidth = unitScale / sizeFactor;
+            const finalGraphWidth = xMargin + (2 * Math.PI * unitScale) + rightPadding;
+
+            // Apply the final calculated dimensions
+            circleContainer.style.width = `${finalCircleWidth}px`;
+            graphContainer.style.width = `${finalGraphWidth}px`;
+            
             // Setup Circle Canvas
-            const circleWrapper = circleCanvas.closest('.canvas-wrapper');
-            const circleSize = Math.min(circleWrapper.clientWidth, circleWrapper.clientHeight) * 0.98;
-            circleCanvas.width = circleSize * dpr;
-            circleCanvas.height = circleSize * dpr;
-            circleCanvas.style.width = `${circleSize}px`;
-            circleCanvas.style.height = `${circleSize}px`;
+            const circleWrapper = circleCanvas.parentElement;
+            circleCanvas.width = circleWrapper.clientWidth * dpr;
+            circleCanvas.height = circleWrapper.clientHeight * dpr;
+            circleCanvas.style.width = `${circleWrapper.clientWidth}px`;
+            circleCanvas.style.height = `${circleWrapper.clientHeight}px`;
             circleCtx.scale(dpr, dpr);
 
             // Setup Graph Canvas
-            const graphWrapper = graphCanvas.closest('.canvas-wrapper');
-            const graphWidth = graphWrapper.clientWidth;
-            const graphHeight = graphWrapper.clientHeight;
-            graphCanvas.width = graphWidth * dpr;
-            graphCanvas.height = graphHeight * dpr;
-            graphCanvas.style.width = `${graphWidth}px`;
-            graphCanvas.style.height = `${graphHeight}px`;
+            const graphWrapper = graphCanvas.parentElement;
+            graphCanvas.width = graphWrapper.clientWidth * dpr;
+            graphCanvas.height = graphWrapper.clientHeight * dpr;
+            graphCanvas.style.width = `${graphWrapper.clientWidth}px`;
+            graphCanvas.style.height = `${graphWrapper.clientHeight}px`;
             graphCtx.scale(dpr, dpr);
             
             draw();
@@ -159,167 +146,147 @@
 
         function draw() {
             const angleRad = angle * Math.PI / 180;
-            
-            const showSin = showSinCheck.checked;
-            const showCos = showCosCheck.checked;
-
-            drawUnitCircle(angleRad, showSin, showCos);
-            drawGraphs(angleRad, showSin, showCos);
-            updateInfo(angleRad);
+            drawUnitCircle(angleRad, unitScale);
+            drawGraphs(angleRad, unitScale);
         }
 
-        function drawUnitCircle(angleRad, showSin, showCos) {
-            const size = circleCanvas.width / (window.devicePixelRatio || 1);
-            const center = size / 2;
-            const radius = size * 0.4;
-
-            circleCtx.clearRect(0, 0, size, size);
+        function drawUnitCircle(angleRad, radius) {
+            const dpr = window.devicePixelRatio || 1;
+            const width = circleCanvas.width / dpr;
+            const height = circleCanvas.height / dpr;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            circleCtx.clearRect(0, 0, width, height);
 
             // Draw Axes
             circleCtx.strokeStyle = AXIS_COLOR;
-            circleCtx.lineWidth = 1.5;
+            circleCtx.lineWidth = 1.5 / dpr;
             circleCtx.beginPath();
-            circleCtx.moveTo(0, center);
-            circleCtx.lineTo(size, center);
-            circleCtx.moveTo(center, 0);
-            circleCtx.lineTo(center, size);
+            circleCtx.moveTo(0, centerY); circleCtx.lineTo(width, centerY);
+            circleCtx.moveTo(centerX, 0); circleCtx.lineTo(centerX, height);
             circleCtx.stroke();
             
-            // Draw Circle
+            // Draw Unit Circle
+            circleCtx.strokeStyle = AXIS_COLOR;
+            circleCtx.beginPath();
+            circleCtx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            circleCtx.stroke();
+            
+            // Draw Angle Arc and Label
+            if (angleRad > 0.01) {
+                circleCtx.fillStyle = 'rgba(75, 85, 99, 0.1)';
+                circleCtx.beginPath();
+                circleCtx.moveTo(centerX, centerY);
+                circleCtx.arc(centerX, centerY, radius * 0.3, 0, -angleRad, true);
+                circleCtx.closePath();
+                circleCtx.fill();
+                
+                const labelRadius = radius * 0.4;
+                const labelAngle = -angleRad / 2;
+                const textX = centerX + labelRadius * Math.cos(labelAngle);
+                const textY = centerY + labelRadius * Math.sin(labelAngle);
+
+                circleCtx.fillStyle = AXIS_COLOR;
+                circleCtx.font = `italic ${16 / dpr}px Inter`;
+                circleCtx.textAlign = 'center';
+                circleCtx.textBaseline = 'middle';
+                circleCtx.fillText('θ', textX, textY);
+            }
+
+            const cosA = Math.cos(angleRad);
+            const sinA = Math.sin(angleRad);
+            const x = centerX + radius * cosA;
+            const y = centerY - radius * sinA;
+            
+            circleCtx.setLineDash([4 / dpr, 4 / dpr]);
+            circleCtx.lineWidth = 1 / dpr;
             circleCtx.strokeStyle = GUIDE_COLOR;
-            circleCtx.lineWidth = 1;
-            circleCtx.beginPath();
-            circleCtx.arc(center, center, radius, 0, 2 * Math.PI);
-            circleCtx.stroke();
-
-            const x = center + radius * Math.cos(angleRad);
-            const y = center - radius * Math.sin(angleRad); // Y is inverted in canvas
-
-            // Draw Angle Arc
-            circleCtx.fillStyle = 'rgba(0, 0, 0, 0.1)';
-            circleCtx.beginPath();
-            circleCtx.moveTo(center, center);
-            circleCtx.arc(center, center, radius * 0.3, 0, -angleRad, true);
-            circleCtx.closePath();
-            circleCtx.fill();
-
-            // Draw Radius line
-            circleCtx.strokeStyle = 'black';
-            circleCtx.lineWidth = 2;
-            circleCtx.beginPath();
-            circleCtx.moveTo(center, center);
-            circleCtx.lineTo(x, y);
-            circleCtx.stroke();
-            
-            // Draw dashed guide lines from point to axes
-            circleCtx.setLineDash([4, 4]);
-            circleCtx.lineWidth = 1;
             if (showSin) {
-                circleCtx.strokeStyle = GUIDE_COLOR;
                 circleCtx.beginPath();
                 circleCtx.moveTo(x, y);
-                circleCtx.lineTo(center, y); // Horizontal guide for sin
+                circleCtx.lineTo(centerX, y);
                 circleCtx.stroke();
             }
             if (showCos) {
-                circleCtx.strokeStyle = GUIDE_COLOR;
                 circleCtx.beginPath();
                 circleCtx.moveTo(x, y);
-                circleCtx.lineTo(x, center); // Vertical guide for cos
+                circleCtx.lineTo(x, centerY);
                 circleCtx.stroke();
             }
             circleCtx.setLineDash([]);
 
-            // Draw solid projections on the axes
-            circleCtx.lineWidth = 3.5; // Make projection lines thicker
-
-            // Projection for Sin on Y-axis (Blue)
+            circleCtx.lineWidth = 4 / dpr;
             if (showSin) {
                 circleCtx.strokeStyle = SIN_COLOR;
                 circleCtx.beginPath();
-                circleCtx.moveTo(center, center);
-                circleCtx.lineTo(center, y);
+                circleCtx.moveTo(centerX, centerY);
+                circleCtx.lineTo(centerX, y);
                 circleCtx.stroke();
             }
-
-            // Projection for Cos on X-axis (Red)
             if (showCos) {
                 circleCtx.strokeStyle = COS_COLOR;
                 circleCtx.beginPath();
-                circleCtx.moveTo(center, center);
-                circleCtx.lineTo(x, center);
+                circleCtx.moveTo(centerX, centerY);
+                circleCtx.lineTo(x, centerY);
                 circleCtx.stroke();
             }
 
-            // Draw point
-            circleCtx.fillStyle = 'black';
+            circleCtx.strokeStyle = '#111827';
+            circleCtx.lineWidth = 2 / dpr;
             circleCtx.beginPath();
-            circleCtx.arc(x, y, 5, 0, 2 * Math.PI);
+            circleCtx.moveTo(centerX, centerY);
+            circleCtx.lineTo(x,y);
+            circleCtx.stroke();
+
+            circleCtx.fillStyle = '#111827';
+            circleCtx.beginPath();
+            circleCtx.arc(x, y, 6 / dpr, 0, 2 * Math.PI);
             circleCtx.fill();
         }
 
-        function drawGraphs(angleRad, showSin, showCos) {
-            const width = graphCanvas.width / (window.devicePixelRatio || 1);
-            const height = graphCanvas.height / (window.devicePixelRatio || 1);
+        function drawGraphs(angleRad, amplitude) {
+            const dpr = window.devicePixelRatio || 1;
+            const width = graphCanvas.width / dpr;
+            const height = graphCanvas.height / dpr;
             const centerY = height / 2;
-            const amplitude = height * 0.4;
-            const xMargin = 30;
-            const xEndMargin = 15; // Right padding for labels
-            const graphRenderWidth = width - xMargin - xEndMargin; // Effective drawing width for the graph
+            const xMargin = 35;
+            const twoPiX = xMargin + (2 * Math.PI * amplitude);
 
             graphCtx.clearRect(0, 0, width, height);
 
-            // Draw Axes
             graphCtx.strokeStyle = AXIS_COLOR;
-            graphCtx.lineWidth = 1.5;
+            graphCtx.lineWidth = 1.5 / dpr;
             graphCtx.beginPath();
-            graphCtx.moveTo(xMargin, centerY);
-            graphCtx.lineTo(width, centerY);
-            graphCtx.moveTo(xMargin, 0);
-            graphCtx.lineTo(xMargin, height);
+            graphCtx.moveTo(0, centerY); graphCtx.lineTo(twoPiX, centerY);
+            graphCtx.moveTo(xMargin, 0); graphCtx.lineTo(xMargin, height);
             graphCtx.stroke();
-            
-            // Draw axis labels (1, -1, π, 2π)
+
             graphCtx.fillStyle = AXIS_COLOR;
-            graphCtx.font = '12px Inter';
+            graphCtx.font = `${12 / dpr}px Inter`;
             graphCtx.textAlign = 'right';
             graphCtx.textBaseline = 'middle';
-            graphCtx.fillText('1', xMargin - 5, centerY - amplitude);
-            graphCtx.fillText('-1', xMargin - 5, centerY + amplitude);
-
-            graphCtx.textAlign = 'center';
-            graphCtx.textBaseline = 'top';
-            for (let i = 0; i <= 2; i++) {
-                const angleLabel = i * Math.PI;
-                const xPos = xMargin + (angleLabel / (2 * Math.PI)) * graphRenderWidth;
-                graphCtx.fillText(i > 0 ? `${i}π` : '0', xPos, centerY + 5);
-                graphCtx.beginPath();
-                graphCtx.moveTo(xPos, centerY - 5);
-                graphCtx.lineTo(xPos, centerY + 5);
-                graphCtx.strokeStyle = AXIS_COLOR;
-                graphCtx.stroke();
-            }
+            graphCtx.fillText('1', xMargin - 8, centerY - amplitude);
+            graphCtx.fillText('-1', xMargin - 8, centerY + amplitude);
             
-            // Draw grid lines
-            graphCtx.strokeStyle = GRID_COLOR;
-            graphCtx.lineWidth = 1;
-            graphCtx.beginPath();
-            graphCtx.moveTo(xMargin, centerY - amplitude);
-            graphCtx.lineTo(width, centerY - amplitude);
-            graphCtx.moveTo(xMargin, centerY + amplitude);
-            graphCtx.lineTo(width, centerY + amplitude);
-            graphCtx.stroke();
+            graphCtx.textBaseline = 'top';
+            graphCtx.textAlign = 'center';
+            graphCtx.fillText('0', xMargin, centerY + 5);
+            const piX = xMargin + Math.PI * amplitude;
+            graphCtx.fillText('π', piX, centerY + 5);
+            graphCtx.textAlign = 'right'; 
+            graphCtx.fillText('2π', twoPiX, centerY + 5);
 
-            // Draw value projections on the graph's Y-axis
-            graphCtx.lineWidth = 4; // Make them clearly visible
-            if (showCos) {
-                const cosY_val = centerY - Math.cos(angleRad) * amplitude;
-                graphCtx.strokeStyle = COS_COLOR;
-                graphCtx.beginPath();
-                graphCtx.moveTo(xMargin, centerY);
-                graphCtx.lineTo(xMargin, cosY_val);
-                graphCtx.stroke();
-            }
+            graphCtx.strokeStyle = GRID_COLOR;
+            graphCtx.lineWidth = 1 / dpr;
+            graphCtx.setLineDash([4 / dpr, 4 / dpr]);
+            graphCtx.beginPath();
+            graphCtx.moveTo(xMargin, centerY-amplitude); graphCtx.lineTo(twoPiX, centerY-amplitude);
+            graphCtx.moveTo(xMargin, centerY+amplitude); graphCtx.lineTo(twoPiX, centerY+amplitude);
+            graphCtx.stroke();
+            graphCtx.setLineDash([]);
+            
+            graphCtx.lineWidth = 4 / dpr;
             if (showSin) {
                 const sinY_val = centerY - Math.sin(angleRad) * amplitude;
                 graphCtx.strokeStyle = SIN_COLOR;
@@ -328,133 +295,148 @@
                 graphCtx.lineTo(xMargin, sinY_val);
                 graphCtx.stroke();
             }
-
-            // Draw full wave guides
-            graphCtx.lineWidth = 1;
-            if (showSin) {
-                drawWave(graphCtx, SIN_COLOR, Math.sin, true, width, height, xMargin, centerY, amplitude);
-            }
             if (showCos) {
-                drawWave(graphCtx, COS_COLOR, Math.cos, true, width, height, xMargin, centerY, amplitude);
+                const cosY_val = centerY - Math.cos(angleRad) * amplitude;
+                graphCtx.strokeStyle = COS_COLOR;
+                graphCtx.beginPath();
+                graphCtx.moveTo(xMargin, centerY);
+                graphCtx.lineTo(xMargin, cosY_val);
+                graphCtx.stroke();
             }
 
-            // Draw traced waves
-            graphCtx.lineWidth = 3;
-            if (showSin) {
-                drawWave(graphCtx, SIN_COLOR, Math.sin, false, width, height, xMargin, centerY, amplitude, angleRad);
-            }
-            if (showCos) {
-                drawWave(graphCtx, COS_COLOR, Math.cos, false, width, height, xMargin, centerY, amplitude, angleRad);
-            }
+            if (showSin) drawWave(graphCtx, SIN_COLOR, Math.sin, true, width, height, xMargin, centerY, amplitude, twoPiX, 2 * Math.PI, dpr);
+            if (showCos) drawWave(graphCtx, COS_COLOR, Math.cos, true, width, height, xMargin, centerY, amplitude, twoPiX, 2 * Math.PI, dpr);
             
-            const graphX = xMargin + (angleRad / (2*Math.PI)) * graphRenderWidth;
+            if (showSin) drawWave(graphCtx, SIN_COLOR, Math.sin, false, width, height, xMargin, centerY, amplitude, twoPiX, angleRad, dpr);
+            if (showCos) drawWave(graphCtx, COS_COLOR, Math.cos, false, width, height, xMargin, centerY, amplitude, twoPiX, angleRad, dpr);
+            
+            const graphX = xMargin + angleRad * amplitude;
             const sinY = centerY - Math.sin(angleRad) * amplitude;
             const cosY = centerY - Math.cos(angleRad) * amplitude;
             
-            graphCtx.setLineDash([4, 4]);
-            if (showSin) {
-                // Draw coordinate guide lines for the point on the graph
-                graphCtx.strokeStyle = GUIDE_COLOR;
-                graphCtx.lineWidth = 1;
-                graphCtx.beginPath(); // Vertical line to x-axis
-                graphCtx.moveTo(graphX, sinY);
-                graphCtx.lineTo(graphX, centerY);
-                graphCtx.stroke();
-                graphCtx.beginPath(); // Horizontal line to y-axis
-                graphCtx.moveTo(graphX, sinY);
-                graphCtx.lineTo(xMargin, sinY);
-                graphCtx.stroke();
-                
-                graphCtx.fillStyle = SIN_COLOR;
-                graphCtx.beginPath();
-                graphCtx.arc(graphX, sinY, 5, 0, 2 * Math.PI);
-                graphCtx.fill();
-            }
-            
-            if (showCos) {
-                // Draw coordinate guide lines for the point on the graph
-                graphCtx.strokeStyle = GUIDE_COLOR;
-                graphCtx.lineWidth = 1;
-                graphCtx.beginPath(); // Vertical line to x-axis
-                graphCtx.moveTo(graphX, cosY);
-                graphCtx.lineTo(graphX, centerY);
-                graphCtx.stroke();
-                graphCtx.beginPath(); // Horizontal line to y-axis
-                graphCtx.moveTo(graphX, cosY);
-                graphCtx.lineTo(xMargin, cosY);
-                graphCtx.stroke();
+            graphCtx.setLineDash([4 / dpr, 4 / dpr]);
+            graphCtx.lineWidth = 1 / dpr;
+            graphCtx.strokeStyle = GUIDE_COLOR;
 
-                // For cos, the connection is less direct visually, so we just draw the point
-                graphCtx.fillStyle = COS_COLOR;
-                graphCtx.beginPath();
-                graphCtx.arc(graphX, cosY, 5, 0, 2 * Math.PI);
-                graphCtx.fill();
+            if (showSin && graphX < twoPiX) {
+                graphCtx.beginPath(); graphCtx.moveTo(graphX, sinY); graphCtx.lineTo(graphX, centerY); graphCtx.stroke();
+                graphCtx.beginPath(); graphCtx.moveTo(graphX, sinY); graphCtx.lineTo(xMargin, sinY); graphCtx.stroke();
+            }
+            if (showCos && graphX < twoPiX) {
+                graphCtx.beginPath(); graphCtx.moveTo(graphX, cosY); graphCtx.lineTo(graphX, centerY); graphCtx.stroke();
+                graphCtx.beginPath(); graphCtx.moveTo(graphX, cosY); graphCtx.lineTo(xMargin, cosY); graphCtx.stroke();
             }
             graphCtx.setLineDash([]);
+
+            if (showSin && graphX < twoPiX) {
+                graphCtx.fillStyle = SIN_COLOR;
+                graphCtx.beginPath();
+                graphCtx.arc(graphX, sinY, 5 / dpr, 0, 2 * Math.PI);
+                graphCtx.fill();
+            }
+            if (showCos && graphX < twoPiX) {
+                graphCtx.fillStyle = COS_COLOR;
+                graphCtx.beginPath();
+                graphCtx.arc(graphX, cosY, 5 / dpr, 0, 2 * Math.PI);
+                graphCtx.fill();
+            }
         }
 
-        function drawWave(ctx, color, func, isGuide, width, height, xMargin, centerY, amplitude, traceLimit = 2 * Math.PI) {
+        function drawWave(ctx, color, func, isGuide, width, height, xMargin, centerY, amplitude, limitX, traceLimitRad, dpr) {
             ctx.strokeStyle = color;
-            if(isGuide) {
+            if (isGuide) {
+                ctx.lineWidth = 1 / dpr;
                 ctx.globalAlpha = 0.3;
+            } else {
+                ctx.lineWidth = 3 / dpr;
+                ctx.globalAlpha = 1.0;
             }
+
             ctx.beginPath();
-            const xEndMargin = 15;
-            const graphWidth = width - xMargin - xEndMargin;
-            for (let i = 0; i <= graphWidth; i++) {
-                const rad = (i / graphWidth) * 2 * Math.PI;
-                if (rad > traceLimit) break;
-                
+            const graphPixelWidth = Math.min(limitX - xMargin, width - xMargin);
+
+            for (let i = 0; i <= graphPixelWidth; i++) {
                 const x = xMargin + i;
+                const rad = i / amplitude;
+
+                if (rad > traceLimitRad) break;
+                
                 const y = centerY - func(rad) * amplitude;
+                
                 if (i === 0) {
                     ctx.moveTo(x, y);
                 } else {
-                    ctx.lineTo(x, y);
+                     ctx.lineTo(x, y);
                 }
             }
             ctx.stroke();
-            if(isGuide) {
-                ctx.globalAlpha = 1.0;
-            }
+            ctx.globalAlpha = 1.0;
         }
+        
+        function updateAngleFromPointer(e) {
+            const rect = circleCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+            
+            const dpr = window.devicePixelRatio || 1;
+            const centerX = circleCanvas.width / dpr / 2;
+            const centerY = circleCanvas.height / dpr / 2;
 
-        function updateInfo(angleRad) {
-            angleDegEl.textContent = angle.toFixed(1);
-            angleRadEl.textContent = angleRad.toFixed(2);
-            sinValueEl.textContent = Math.sin(angleRad).toFixed(3);
-            cosValueEl.textContent = Math.cos(angleRad).toFixed(3);
-        }
+            const angleRad = Math.atan2(-(y - centerY), x - centerX);
+            let currentDeg = angleRad * 180 / Math.PI;
+            if (currentDeg < 0) { currentDeg += 360; }
 
-        // Event Listeners
-        slider.addEventListener('input', (e) => {
-            let currentValue = parseFloat(e.target.value);
             const specialAngles = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330, 360];
-            const snapThreshold = 3.5; // "Hút" trong khoảng 3.5 độ
+            const snapThreshold = 3; // degrees
 
             let snapped = false;
             for (const specialAngle of specialAngles) {
-                if (Math.abs(currentValue - specialAngle) < snapThreshold) {
-                    // Nếu gần góc đặc biệt, "hút" vào góc đó
+                if (Math.abs(currentDeg - specialAngle) < snapThreshold) {
                     angle = specialAngle;
-                    // Cập nhật vị trí của thanh trượt để khớp với giá trị đã hút
-                    if (e.target.value != angle) {
-                         e.target.value = angle;
-                    }
                     snapped = true;
                     break;
                 }
             }
-
             if (!snapped) {
-                 angle = currentValue;
+                angle = currentDeg;
             }
             
             draw();
+        }
+
+        // --- Event Listeners ---
+        circleCanvas.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            circleCanvas.setPointerCapture(e.pointerId);
+            updateAngleFromPointer(e);
         });
 
-        showSinCheck.addEventListener('change', draw);
-        showCosCheck.addEventListener('change', draw);
+        circleCanvas.addEventListener('pointermove', (e) => {
+            if (isDragging) {
+                updateAngleFromPointer(e);
+            }
+        });
+
+        circleCanvas.addEventListener('pointerup', (e) => {
+            isDragging = false;
+            circleCanvas.releasePointerCapture(e.pointerId);
+        });
+
+        toggleSinBtn.addEventListener('click', () => {
+            showSin = !showSin;
+            toggleSinBtn.classList.toggle('inactive', !showSin);
+            draw();
+        });
+
+        toggleCosBtn.addEventListener('click', () => {
+            showCos = !showCos;
+            toggleCosBtn.classList.toggle('inactive', !showCos);
+            draw();
+        });
+        
         window.addEventListener('resize', setupCanvases);
 
         // Initial setup
